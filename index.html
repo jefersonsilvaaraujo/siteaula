@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Player 1: [SEU NOME] - AI Rookie</title>
+
+    <!-- Importar Fontes Pixeladas (Google Fonts) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+
+    <!-- Importar Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Configuração Customizada do Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'press-start': ['"Press Start 2P"', 'cursive'],
+                        'vt323': ['"VT323"', 'monospace'],
+                    },
+                    colors: {
+                        'pixel-bg': '#1a1a2e', // Azul marinho escuro
+                        'pixel-fg': '#ffffff', // Branco
+                        'pixel-gray': '#9ca3af', // Cinza
+                        'pixel-yellow': '#facc15', // Amarelo Neon
+                        'pixel-cyan': '#22d3ee', // Ciano Neon
+                        'pixel-magenta': '#ec4899', // Magenta Neon
+                        'pixel-green': '#22c55e', // Verde
+                        'pixel-dark': '#111827', // Quase preto
+                    },
+                    animation: {
+                        'blink': 'blink-caret 1s step-end infinite',
+                    },
+                    keyframes: {
+                        'blink-caret': {
+                            'from, to': { 'text-shadow': 'none', 'color': '#ffffff' },
+                            '50%': { 'text-shadow': '0 0 12px #facc15', 'color': '#facc15' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Estilos CSS Customizados (Pixel Art Theme) -->
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: #1a1a2e; /* pixel-bg */
+            color: #ffffff; /* pixel-fg */
+            font-family: 'VT323', monospace;
+            font-size: 22px; /* VT323 fica melhor um pouco maior */
+            line-height: 1.6;
+            /* Efeito de scanline sutil */
+            background-image: linear-gradient(rgba(0,0,0,0.3) 50%, transparent 50%);
+            background-size: 100% 4px;
+        }
+        
+        /* Títulos */
+        h1, h2, h3, .font-title {
+            font-family: 'Press Start 2P', cursive;
+            text-shadow: 2px 2px 0 #111827;
+        }
+        h2 {
+            font-size: 1.75rem; /* 28px */
+            line-height: 1.4;
+        }
+        
+        /* Efeito de 'piscar' no hover do link de navegação */
+        .nav-link:hover {
+            animation: blink-caret 1s step-end infinite;
+        }
+
+        /* Botão Estilo Pixel */
+        .pixel-btn {
+            font-family: 'Press Start 2P', cursive;
+            padding: 1rem 1.5rem;
+            background-color: #facc15; /* pixel-yellow */
+            color: #1a1a2e; /* pixel-bg */
+            border: 2px solid #1a1a2e;
+            box-shadow: 5px 5px 0 0 #ffffff; /* Sombra branca */
+            transition: all 0.1s ease-in-out;
+            text-transform: uppercase;
+            font-size: 14px;
+            text-align: center;
+        }
+        .pixel-btn:hover, .pixel-btn:focus {
+            transform: translate(5px, 5px);
+            box-shadow: 0 0 0 0 #ffffff;
+            outline: none;
+        }
+        
+        /* Botão Secundário (ex: GitHub) */
+        .pixel-btn-sec {
+            background-color: #374151; /* gray-700 */
+            color: #ffffff;
+            box-shadow: 5px 5px 0 0 #111827; /* Sombra escura */
+        }
+        .pixel-btn-sec:hover, .pixel-btn-sec:focus {
+            transform: translate(5px, 5px);
+            box-shadow: 0 0 0 0 #111827;
+        }
+
+        /* Caixa de Diálogo / Container Estilo Pixel */
+        .pixel-box {
+            background-color: rgba(17, 24, 39, 0.85); /* bg-gray-900/85 */
+            border: 4px solid #ffffff; /* Borda branca */
+            box-shadow: 0 0 0 4px #111827; /* Borda externa escura */
+            padding: 2rem;
+        }
+
+        /* Barra de Stats */
+        .stat-bar-track {
+            background-color: #374151; /* gray-700 */
+            border: 2px solid #ffffff;
+            height: 28px;
+            padding: 3px;
+            width: 100%;
+        }
+        .stat-bar-fill {
+            height: 100%;
+            transition: width 1s ease-out;
+        }
+
+        /* Inputs de Formulário Estilo Pixel */
+        .pixel-input {
+            font-family: 'VT323', monospace;
+            font-size: 20px;
+            background-color: #374151; /* gray-700 */
+            border: 3px solid #facc15; /* pixel-yellow */
+            color: #ffffff;
+            padding: 12px;
+            width: 100%;
+            caret-color: #facc15;
+        }
+        .pixel-input::placeholder {
+            color: #9ca3af; /* gray-400 */
+            opacity: 0.8;
+        }
+        .pixel-input:focus {
+            outline: none;
+            box-shadow: 0 0 15px #facc15;
+            background-color: #1f2937; /* gray-800 */
+            border-color: #fde047; /* yellow-300 */
+        }
+        textarea.pixel-input {
+            min-height: 150px;
+        }
+        
+        /* Tooltip de Habilidade */
+        .skill-item {
+            position: relative;
+        }
+        .skill-tooltip {
+            visibility: hidden;
+            opacity: 0;
+            position: absolute;
+            bottom: 115%; /* Posição acima do item */
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #111827; /* pixel-dark */
+            color: #facc15; /* pixel-yellow */
+            border: 2px solid #facc15;
+            padding: 10px 15px;
+            font-size: 16px;
+            width: 220px;
+            z-index: 10;
+            transition: opacity 0.2s, visibility 0.2s;
+            pointer-events: none;
+        }
+        .skill-item:hover .skill-tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        /* Linhas da Skill Tree (Apenas Desktop) */
+        @media (min-width: 768px) {
+            .skill-tree-node {
+                position: relative;
+            }
+            /* Linha para baixo */
+            .skill-tree-node.connect-down::after {
+                content: '';
+                position: absolute;
+                left: 50%;
+                bottom: -2rem; /* gap-8 */
+                width: 4px;
+                height: 2rem; /* gap-8 */
+                background-color: #9ca3af; /* pixel-gray */
+                z-index: -1;
+            }
+             /* Linha da esquerda para o meio */
+            .skill-tree-node.connect-right::before {
+                content: '';
+                position: absolute;
+                left: 50%;
+                top: 50%;
+                width: 50%;
+                height: 4px;
+                background-color: #9ca3af; /* pixel-gray */
+                z-index: -1;
+            }
+            /* Linha da direita para o meio */
+            .skill-tree-node.connect-left::before {
+                content: '';
+                position: absolute;
+                right: 50%;
+                top: 50%;
+                width: 50%;
+                height: 4px;
+                background-color: #9ca3af; /* pixel-gray */
+                z-index: -1;
+            }
+             /* Conector T */
+            .skill-tree-node.connect-t::after {
+                content: '';
+                position: absolute;
+                left: calc(50% - 2px);
+                top: -2rem; /* gap-8 */
+                width: 4px;
+                height: calc(50% + 2px);
+                background-color: #9ca3af; /* pixel-gray */
+                z-index: -1;
+            }
+        }
+    </style>
+</head>
+<body class="bg-pixel-bg text-pixel-fg">
+
+    <!-- 1. Cabeçalho (Header) / Barra de Navegação -->
+    <header class="sticky top-0 z-50 w-full bg-pixel-bg/90 backdrop-blur-sm border-b-4 border-pixel-dark">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <!-- Logo/Título -->
+            <a href="#start" class="font-press-start text-lg md:text-xl text-pixel-yellow hover:text-white transition-colors">
+                PLAYER 1: [SEU NOME]
+            </a>
+
+            <!-- Navegação (Desktop) -->
+            <div class="hidden md:flex space-x-6 lg:space-x-8 items-center text-sm">
+                <a href="#start" class="nav-link uppercase">START</a>
+                <a href="#bio" class="nav-link uppercase">CHARACTER_BIO</a>
+                <a href="#skills" class="nav-link uppercase">SKILL_TREE</a>
+                <a href="#quests" class="nav-link uppercase">COMPLETED_QUESTS</a>
+                <a href="#connect" class="nav-link uppercase">CONNECT</a>
+            </div>
+
+            <!-- Botão do Menu (Mobile) -->
+            <button id="menu-btn" class="md:hidden font-press-start text-sm uppercase p-2 border-2 border-pixel-yellow text-pixel-yellow rounded">
+                MENU
+            </button>
+        </nav>
+
+        <!-- Menu (Mobile) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-pixel-dark text-center">
+            <a href="#start" class="block py-3 px-6 uppercase nav-link border-t border-gray-700">START</a>
+            <a href="#bio" class="block py-3 px-6 uppercase nav-link border-t border-gray-700">CHARACTER_BIO</a>
+            <a href="#skills" class="block py-3 px-6 uppercase nav-link border-t border-gray-700">SKILL_TREE</a>
+            <a href="#quests" class="block py-3 px-6 uppercase nav-link border-t border-gray-700">COMPLETED_QUESTS</a>
+            <a href="#connect" class="block py-3 px-6 uppercase nav-link border-t border-gray-700">CONNECT</a>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main>
+
+        <!-- 2. Seção Hero (START) -->
+        <section id="start" class="min-h-screen flex items-center justify-center text-center px-6 py-20 relative overflow-hidden">
+            <!-- Fundo "Tron-like" sutil (opcional) -->
+            <div class="absolute inset-0 z-0 opacity-10">
+                <div class="absolute inset-0" style="background-image: linear-gradient(to right, #22d3ee 1px, transparent 1px), linear-gradient(to bottom, #22d3ee 1px, transparent 1px); background-size: 40px 40px;"></div>
+            </div>
+            
+            <div class="container mx-auto relative z-10">
+                <!-- Avatar Pixel Art Placeholder -->
+                <img src="https://placehold.co/128x128/1a1a2e/facc15?text=P1" 
+                     alt="Avatar em pixel art do [Seu Nome]" 
+                     class="mx-auto mb-8 border-4 border-pixel-yellow shadow-lg"
+                     style="image-rendering: pixelated;">
+
+                <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl mb-6 text-pixel-cyan">
+                    LEVEL 1: LOADING ARTIFICIAL INTELLIGENCE...
+                </h1>
+                <p class="text-xl md:text-2xl max-w-2xl mx-auto mb-10 text-pixel-fg">
+                    Olá, sou [Seu Nome], e esta é minha jornada para dominar o mundo da IA. Minha primeira missão: aprender tudo.
+                </p>
+                <a href="#quests" class="pixel-btn">
+                    PRESS START (TO SEE MY QUESTS)
+                </a>
+            </div>
+        </section>
+
+        <!-- 3. Seção Sobre Mim (CHARACTER_BIO) -->
+        <section id="bio" class="py-20 md:py-32 px-6">
+            <div class="container mx-auto max-w-6xl pixel-box">
+                <h2 class="text-2xl md:text-3xl text-pixel-yellow mb-8 text-center md:text-left">
+                    // PLAYER_BIO.TXT
+                </h2>
+                <div class="md:flex md:space-x-12">
+                    <!-- Coluna da Esquerda: Biografia -->
+                    <div class="md:w-2/3 mb-12 md:mb-0">
+                        <ul class="mb-8 space-y-3">
+                            <li><span class="text-pixel-cyan">NOME:</span> [Seu Nome Completo]</li>
+                            <li><span class="text-pixel-cyan">CLASSE:</span> Estudante de Inteligência Artificial</li>
+                            <li><span class="text-pixel-cyan">GUILDA:</span> [Nome da Universidade/Curso]</li>
+                        </ul>
+                        <h3 class="font-title text-xl text-pixel-yellow mb-4">BACKGROUND:</h3>
+                        <p class="mb-4">
+                            Minha jornada começou com uma paixão por jogos antigos e ficção científica, imaginando como máquinas poderiam pensar.
+                        </p>
+                        <p>
+                            Agora, estou 'upando' minhas habilidades em Python e Machine Learning para transformar essa curiosidade em soluções do mundo real. Estou focado em absorver o máximo de conhecimento e pronto para enfrentar qualquer 'bug' ou desafio que aparecer no caminho.
+                        </p>
+                    </div>
+                    <!-- Coluna da Direita: Stats -->
+                    <div class="md:w-1/3">
+                        <h3 class="font-title text-xl text-pixel-yellow mb-6 text-center md:text-left">CHARACTER STATS:</h3>
+                        <div class="space-y-5">
+                            <!-- Stat 1 -->
+                            <div class="w-full">
+                                <span class="text-pixel-fg">PYTHON:</span>
+                                <div class="stat-bar-track">
+                                    <div class="stat-bar-fill bg-pixel-green" style="width: 40%;"><span class="text-pixel-dark font-bold text-sm ml-1">40%</span></div>
+                                </div>
+                                <span class="text-sm text-pixel-gray">(Loading...)</span>
+                            </div>
+                            <!-- Stat 2 -->
+                            <div class="w-full">
+                                <span class="text-pixel-fg">DATA_ANALYSIS:</span>
+                                <div class="stat-bar-track">
+                                    <div class="stat-bar-fill bg-pixel-green" style="width: 20%;">
+                                        <span class="text-pixel-dark font-bold text-sm ml-1">20%</span>
+                                    </div>
+                                </div>
+                                <span class="text-sm text-pixel-gray">(Learning...)</span>
+                            </div>
+                            <!-- Stat 3 -->
+                            <div class="w-full">
+                                <span class="text-pixel-fg">CURIOSITY:</span>
+                                <div class="stat-bar-track">
+                                    <div class="stat-bar-fill bg-pixel-magenta" style="width: 100%;">
+                                        <span class="text-pixel-dark font-bold text-sm ml-1">MAXED!</span>
+                                    </div>
+                                </div>
+                                <span class="text-sm text-pixel-gray">(Always on!)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Seção Habilidades (SKILL_TREE) -->
+        <section id="skills" class="py-20 md:py-32 px-6 bg-pixel-dark/50">
+            <div class="container mx-auto max-w-5xl text-center">
+                <h2 class="text-2xl md:text-3xl text-pixel-yellow mb-16">
+                    SKILL_TREE: [PATCH_0.1]
+                </h2>
+                
+                <!-- A "Árvore" de Habilidades -->
+                <!-- Mobile: Lista Vertical Simples -->
+                <!-- Desktop: Grid com "conectores" -->
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    
+                    <!-- Categoria 1: Fundamentos (Base da Árvore) -->
+                    <div class="md:col-span-3 text-center mb-4">
+                        <h3 class="font-title text-xl text-pixel-cyan mb-8">[ NÍVEL 1: FUNDAMENTOS (DESBLOQUEADO) ]</h3>
+                        <div class="flex flex-wrap justify-center gap-6">
+                            <!-- Skill Item -->
+                            <div class="skill-item skill-tree-node">
+                                <div class="pixel-box p-6 w-40 h-40 flex items-center justify-center flex-col border-pixel-green">
+                                    <span class="font-title text-2xl">PY</span>
+                                    <span class="text-lg mt-2">Python</span>
+                                </div>
+                                <span class="skill-tooltip">A 'Espada Mestra' da IA. Minha linguagem principal para scripts e análise.</span>
+                            </div>
+                            <!-- Skill Item -->
+                            <div class="skill-item skill-tree-node">
+                                <div class="pixel-box p-6 w-40 h-40 flex items-center justify-center flex-col border-pixel-green">
+                                    <span class="font-title text-2xl">GIT</span>
+                                    <span class="text-lg mt-2">Git</span>
+                                </div>
+                                <span class="skill-tooltip">Meu 'Save Point'. Essencial para versionar missões (projetos) e não perder progresso.</span>
+                            </div>
+                             <!-- Skill Item -->
+                            <div class="skill-item skill-tree-node">
+                                <div class="pixel-box p-6 w-40 h-40 flex items-center justify-center flex-col border-pixel-green">
+                                    <span class="font-title text-2xl">HTML</span>
+                                    <span class="text-lg mt-2">HTML/CSS</span>
+                                </div>
+                                <span class="skill-tooltip">Usado para criar 'mapas' (visualizações de dados) e interfaces como esta.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Categoria 2: Em Progresso (Meio da Árvore) -->
+                    <div class="md:col-span-3 text-center my-8">
+                        <h3 class="font-title text-xl text-pixel-cyan mb-8">[ NÍVEL 2: EM PROGRESSO (UPANDO...) ]</h3>
+                        <div class="flex flex-wrap justify-center gap-6">
+                            <!-- Skill Item -->
+                            <div class="skill-item skill-tree-node connect-left connect-t">
+                                <div class="pixel-box p-6 w-40 h-40 flex items-center justify-center flex-col border-pixel-yellow">
+                                    <span class="font-title text-xl">Pandas</span>
+                                </div>
+                                <span class="skill-tooltip">O 'Inventário' para organizar e limpar todos os dados (loot) encontrados.</span>
+                            </div>
+                            <!-- Skill Item -->
+                            <div class="skill-item skill-tree-node connect-t">
+                                <div class="pixel-box p-6 w-40 h-40 flex items-center justify-center flex-col border-pixel-yellow">
+                                    <span class="font-title text-xl">NumPy</span>
+                                </div>
+                                <span class="skill-tooltip">O 'Livro de Feitiços' para cálculos matemáticos complexos e eficientes.</span>
+                            </div>
+                            <!-- Skill Item -->
+                            <div class="skill-item skill-tree-node connect-right connect-t">
+                                <div class="pixel-box p-6 w-40 h-40 flex items-center justify-center flex-col border-pixel-yellow">
+                                    <span class="font-title text-sm">Scikit-learn</span>
+                                </div>
+                                <span class="skill-tooltip">Meu primeiro 'Manual de Combate' para Machine Learning (Regressão, Classificação).</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Categoria 3: Bloqueado (Topo da Árvore) -->
+                    <div class="md:col-span-3 text-center mt-8">
+                        <h3 class="font-title text-xl text-pixel-gray mb-8">[ NÍVEL 3: BLOQUEADO (PRÓXIMOS NÍVEIS) ]</h3>
+                        <div class="flex flex-wrap justify-center gap-6 opacity-60">
+                            <!-- Skill Item -->
+                            <div class="skill-item">
+                                <div class="pixel-box p-6 w-40 h-40 flex items-center justify-center flex-col border-pixel-gray">
+                                    <span class="font-title text-xl">Deep</span>
+                                    <span class="text-lg mt-2">Learning</span>
+                                    <span class="font-title text-sm text-pixel-magenta mt-2">(LOCKED)</span>
+                                </div>
+                                <span class="skill-tooltip">A 'Magia Arcana'. O próximo grande desafio (Redes Neurais).</span>
+                            </div>
+                            <!-- Skill Item -->
+                            <div class="skill-item">
+                                <div class="pixel-box p-6 w-40 h-40 flex items-center justify-center flex-col border-pixel-gray">
+                                    <span class="font-title text-xl">Tensor</span>
+                                    <span class="text-lg mt-2">Flow</span>
+                                    <span class="font-title text-sm text-pixel-magenta mt-2">(LOCKED)</span>
+                                </div>
+                                <span class="skill-tooltip">A 'Forja' para construir magias de Deep Learning complexas.</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Seção Projetos (COMPLETED_QUESTS) -->
+        <section id="quests" class="py-20 md:py-32 px-6">
+            <div class="container mx-auto max-w-6xl">
+                <h2 class="text-2xl md:text-3xl text-pixel-yellow mb-16 text-center">
+                    Completed Quests (Difficulty: Easy)
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+                    
+                    <!-- Card de Projeto 1 -->
+                    <div class="pixel-box flex flex-col">
+                        <img src="https://placehold.co/800x600/374151/facc15?text=QUEST+1" 
+                             alt="Imagem do Projeto Oráculo de Titanic"
+                             class="w-full h-48 object-cover mb-6 border-2 border-pixel-fg"
+                             style="image-rendering: pixelated;">
+                        <h3 class="font-title text-xl text-pixel-cyan mb-3">
+                            Quest 1: O Oráculo de Titanic
+                        </h3>
+                        <p class="text-pixel-gray mb-6 flex-grow">
+                            Uma missão para prever sobreviventes do desastre do Titanic usando lógica e análise de dados. O primeiro 'boss' de todo Data Scientist.
+                        </p>
+                        <div class="mb-6">
+                            <span class="font-title text-sm text-pixel-yellow">LOOT (TECHS):</span>
+                            <p class="text-sm">Python, Pandas, Scikit-learn</p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <a href="#" class="pixel-btn pixel-btn-sec w-full">[VIEW_WALKTHROUGH]</a>
+                            <a href="#" class="pixel-btn pixel-btn-sec w-full">[PLAY_DEMO]</a>
+                        </div>
+                    </div>
+                    
+                    <!-- Card de Projeto 2 -->
+                    <div class="pixel-box flex flex-col">
+                        <img src="https://placehold.co/800x600/374151/facc15?text=QUEST+2" 
+                             alt="Imagem do Projeto Classificador de Íris"
+                             class="w-full h-48 object-cover mb-6 border-2 border-pixel-fg"
+                             style="image-rendering: pixelated;">
+                        <h3 class="font-title text-xl text-pixel-cyan mb-3">
+                            Quest 2: O Herbanário
+                        </h3>
+                        <p class="text-pixel-gray mb-6 flex-grow">
+                            Uma quest clássica de classificação. Usei Machine Learning para ensinar o computador a diferenciar espécies de flores (Íris).
+                        </p>
+                        <div class="mb-6">
+                            <span class="font-title text-sm text-pixel-yellow">LOOT (TECHS):</span>
+                            <p class="text-sm">Python, Scikit-learn, Matplotlib</p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <a href="#" class="pixel-btn pixel-btn-sec w-full">[VIEW_WALKTHROUGH]</a>
+                            <!-- <a href="#" class="pixel-btn pixel-btn-sec w-full">[PLAY_DEMO]</a> -->
+                        </div>
+                    </div>
+
+                    <!-- Card de Projeto 3 (Em breve) -->
+                    <div class="pixel-box flex flex-col opacity-70 border-pixel-gray">
+                        <img src="https://placehold.co/800x600/374151/9ca3af?text=QUEST+3" 
+                             alt="Projeto futuro bloqueado"
+                             class="w-full h-48 object-cover mb-6 border-2 border-pixel-gray"
+                             style="image-rendering: pixelated;">
+                        <h3 class="font-title text-xl text-pixel-gray mb-3">
+                            Quest 3: ??? (LOCKED)
+                        </h3>
+                        <p class="text-pixel-gray mb-6 flex-grow">
+                            Nova missão em breve... (Provavelmente algo envolvendo análise de sentimentos ou um modelo de regressão).
+                        </p>
+                        <div class="mb-6">
+                            <span class="font-title text-sm text-pixel-gray">LOOT (TECHS):</span>
+                            <p class="text-sm">???</p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <a href="#" class="pixel-btn pixel-btn-sec w-full" style="pointer-events: none; opacity: 0.5;">[LOCKED]</a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Seção de Contato (CONNECT) -->
+        <section id="connect" class="py-20 md:py-32 px-6 bg-pixel-dark/50">
+            <div class="container mx-auto max-w-2xl text-center">
+                <h2 class="text-2xl md:text-3xl text-pixel-yellow mb-6">
+                    Join the Party?
+                </h2>
+                <p class="text-xl text-pixel-gray mb-12">
+                    Pronto para uma missão cooperativa ou um 'code review'? Envie-me um 'ping'!
+                </p>
+
+                <!-- Mensagem de Sucesso (JS) -->
+                <div id="success-msg" class="hidden pixel-box border-pixel-green text-center py-10">
+                    <h3 class="font-title text-2xl text-pixel-green">MESSAGE RECEIVED!</h3>
+                    <p class="mt-4 text-lg">LEVEL UP! Entrarei em contato em breve.</p>
+                </div>
+
+                <!-- Formulário -->
+                <form id="contact-form" class="pixel-box space-y-6 text-left">
+                    <div>
+                        <label for="name" class="font-title text-sm text-pixel-yellow block mb-2">ENTER_YOUR_NAME:</label>
+                        <input type="text" id="name" name="name" class="pixel-input" placeholder="ex: 'Recruiter_Zero'" required>
+                    </div>
+                    <div>
+                        <label for="email" class="font-title text-sm text-pixel-yellow block mb-2">YOUR_EMAIL (FOR_RESPONSE):</label>
+                        <input type="email" id="email" name="email" class="pixel-input" placeholder="voce@dominio.com" required>
+                    </div>
+                    <div>
+                        <label for="message" class="font-title text-sm text-pixel-yellow block mb-2">YOUR_MESSAGE_(MAX_255_CHARS):</label>
+                        <textarea id="message" name="message" class="pixel-input" placeholder="Sua mensagem aqui..." required maxlength="255"></textarea>
+                    </div>
+                    <div class="text-center pt-4">
+                        <button type="submit" class="pixel-btn w-full md:w-auto">
+                            SEND >
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 7. Rodapé (Footer - "GAME OVER / CREDITS") -->
+    <footer class="py-12 px-6 text-center border-t-4 border-pixel-dark">
+        <div class="container mx-auto">
+            <div class="flex justify-center space-x-8 mb-6">
+                <a href="#" class="nav-link font-title text-lg">[GitHub]</a>
+                <a href="#" class="nav-link font-title text-lg">[LinkedIn]</a>
+            </div>
+            <p class="text-pixel-gray text-sm">
+                © 2024 [SEU NOME]. "Press 'R' to restart."
+            </p>
+        </div>
+    </footer>
+
+
+    <!-- JavaScript (Menu Mobile e Formulário) -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- Lógica do Menu Mobile ---
+            const menuBtn = document.getElementById('menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const navLinks = mobileMenu.querySelectorAll('a');
+
+            // Alternar menu
+            menuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // Fechar menu ao clicar em um link
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+
+            // --- Lógica do Formulário de Contato ---
+            const contactForm = document.getElementById('contact-form');
+            const successMsg = document.getElementById('success-msg');
+
+            contactForm.addEventListener('submit', (e) => {
+                e.preventDefault(); // Impede o envio real do formulário
+                
+                // Em um app real, aqui você faria um fetch() para um endpoint de API
+                
+                // Esconde o formulário e mostra a mensagem de sucesso
+                contactForm.classList.add('hidden');
+                successMsg.classList.remove('hidden');
+
+                // Opcional: Reseta o formulário após 5 segundos
+                setTimeout(() => {
+                    successMsg.classList.add('hidden');
+                    contactForm.classList.remove('hidden');
+                    contactForm.reset(); // Limpa os campos
+                }, 5000);
+            });
+        });
+    </script>
+
+</body>
+</html>
